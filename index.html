@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PURPLE SECTOR</title>
+<meta name="claude:search" content="PURPLE SECTOR：日本語と英語を切り替えられる Assetto Corsa Competizione のラップタイム記録・比較ツール。走行ごとにタイムを入力し、折れ線グラフで重ねて比較し、ベストは紫で表示する。ダークなシムレース風の画面。">
+<style>
+:root{--bg:#000;--fg:#f4f2f8;--sub:#a29db3;--glass:rgba(255,255,255,.07);--ctl:rgba(255,255,255,.10);--edge:rgba(255,255,255,.16);--line:rgba(255,255,255,.12);--blob:0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-mode="light"]{--bg:#fff;--fg:#141218;--sub:#5f5b69;--glass:rgba(0,0,0,.025);--ctl:rgba(0,0,0,.045);--edge:rgba(0,0,0,.1);--line:rgba(0,0,0,.11);color-scheme:light}
+:root[data-mode="glow"]{--bg:#0b0912;--blob:.45}
+:root[data-mode="carbon"]{--glass:rgba(10,10,12,.62);--ctl:rgba(48,48,54,.75)}
+:root[data-mode="carbon"] body{background-color:#131313;background-image:linear-gradient(27deg,#151515 5px,transparent 5px),linear-gradient(207deg,#151515 5px,transparent 5px),linear-gradient(27deg,#2b2b2b 5px,transparent 5px),linear-gradient(207deg,#2b2b2b 5px,transparent 5px),linear-gradient(90deg,#1b1b1b 10px,transparent 10px),linear-gradient(#1d1d1d 25%,#1a1a1a 25%,#1a1a1a 50%,transparent 50%,transparent 75%,#242424 75%,#242424);background-size:20px 20px;background-position:0 5px,10px 0,0 10px,10px 5px,0 0,0 0}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px -apple-system,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:var(--blob);background:radial-gradient(circle at 10% 10%,#8e44e0,transparent 40%),radial-gradient(circle at 95% 35%,#d946a8,transparent 35%),radial-gradient(circle at 30% 95%,#5b3df5,transparent 40%)}
+main{max-width:980px;margin:auto;padding:16px}
+nav,section,.card,button,select,input,textarea{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 0 var(--edge),0 6px 20px rgba(0,0,0,.14)}
+nav{display:flex;gap:4px;border-radius:999px;padding:4px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--ctl);border-radius:999px;padding:9px 16px}
+button{cursor:pointer}nav{position:relative}nav::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px)/4);border-radius:999px;background:rgba(142,68,224,.9);transform:translateX(calc(var(--i,0)*(100% + 4px)));transition:transform .6s cubic-bezier(.3,1.2,.5,1)}
+nav button{position:relative;flex:1 1 0;min-width:0;border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:color .45s}
+button.on{background:rgba(142,68,224,.85);color:#fff;font-weight:700}nav button.on{color:#fff;font-weight:700}
+section{border-radius:24px;padding:16px;margin-top:14px;overflow-x:auto;overflow-y:hidden}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}.rise .grow{animation:grow 1.3s cubic-bezier(.3,1.15,.4,1) .15s both}
+.g{display:flex;flex-wrap:wrap;gap:8px}label{display:grid;gap:4px;color:var(--sub);font-size:13px}label>*{color:var(--fg);font-size:16px}
+textarea{width:100%;height:170px;margin-top:12px;border-radius:18px;font-family:ui-monospace,monospace}
+table{border-collapse:collapse;width:100%}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}th{color:var(--sub);font-size:13px}
+.p{background:#7b2cbf;color:#fff;font-weight:700}.p .s{color:#e6d6f7}.x{text-decoration:line-through;color:#ff4d3d}.s{color:var(--sub);font-size:13px}
+.big{font-size:28px;font-weight:700;padding:2px 8px;border-radius:10px;display:inline-block}
+.card{flex:1;min-width:190px;border-radius:18px;padding:12px;border-top:3px solid}
+svg{width:100%;min-width:520px;display:block}svg text{fill:var(--sub);font-size:12px}
+.shine{background:linear-gradient(110deg,#7b2cbf 38%,#e6c2ff 50%,#7b2cbf 62%);background-size:260% 100%;animation:shine 1.5s ease-out 2}
+@keyframes shine{0%{background-position:100% 0;box-shadow:0 0 0 rgba(180,90,255,0)}45%{box-shadow:0 0 22px 6px rgba(180,90,255,.9)}100%{background-position:0 0;box-shadow:0 0 0 rgba(180,90,255,0)}}
+#splash{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:out .5s 2s forwards}
+#splash svg{width:130px;min-width:0}#splash .hand{transform-origin:12px 14px;animation:spin 1.3s cubic-bezier(.5,0,.2,1) both}#splash b{font-size:30px;letter-spacing:.14em;white-space:nowrap;animation:logo .9s .7s both}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes logo{from{opacity:0;letter-spacing:.5em}}@keyframes out{to{opacity:0;visibility:hidden}}
+.toast{position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom,0px));z-index:15;pointer-events:none;display:flex;align-items:center;gap:10px;white-space:nowrap;padding:12px 20px;border-radius:999px;background:rgba(25,18,36,.9);color:#fff;border:1px solid rgba(180,120,255,.55);font-weight:700;transform:translateX(-50%);animation:toast 2.4s both}
+.toast i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#8e44e0;font-style:normal;animation:tick .9s .25s ease-out}
+@keyframes toast{0%{opacity:0;translate:0 16px}12%,85%{opacity:1;translate:0 0}100%{opacity:0;translate:0 8px}}
+@keyframes tick{40%{box-shadow:0 0 16px 5px rgba(180,90,255,.9);transform:scale(1.12)}}
+</style></head><body><div id="splash"><svg viewBox="0 0 24 24" fill="none" stroke="#a04be6" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M9 2h6M12 3v3M18 7l1.5-1.5"/><path class="hand" d="M12 14V9"/></svg><b>PURPLE SECTOR</b></div><main>
+<div style="display:flex;align-items:center;gap:10px;margin:4px 0 12px"><svg viewBox="0 0 24 24" style="width:30px;min-width:30px" fill="none" stroke="#a04be6" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M9 2h6M12 3v3M12 14l3-3M18 7l1.5-1.5"/></svg><h2 style="margin:0;flex:1">PURPLE SECTOR</h2><select id="theme" aria-label="theme"></select><button id="lang"></button></div>
+<nav><button data-t="in">入力</button><button data-t="an">分析</button><button data-t="be">ベスト</button><button data-t="fu">燃料</button></nav>
+<p id="msg" class="s">読み込み中…</p><div id="view"></div>
+<p class="s" style="text-align:center">Unofficial fan-made tool. Not affiliated with Assetto Corsa Competizione.</p></main><script>
+const TR="Monza,Spa-Francorchamps,Nürburgring,Nordschleife 24h,Silverstone,Suzuka,Mount Panorama,Barcelona,Brands Hatch,Hungaroring,Imola,Kyalami,Laguna Seca,Misano,Paul Ricard,Zandvoort,Zolder,Donington Park,Oulton Park,Snetterton,COTA,Indianapolis,Watkins Glen,Valencia,Red Bull Ring".split(",");
+const CARS="Ferrari 296 GT3,BMW M4 GT3,Aston Martin V12 Vantage GT3,Aston Martin V8 Vantage GT3,Audi R8 LMS GT3,Audi R8 LMS GT3 Evo,Audi R8 LMS GT3 Evo II,Bentley Continental GT3 (2015),Bentley Continental GT3 (2018),BMW M6 GT3,Emil Frey Jaguar G3,Ferrari 488 GT3,Ferrari 488 GT3 Evo,Ford Mustang GT3,Honda NSX GT3,Honda NSX GT3 Evo,Lamborghini Huracán GT3,Lamborghini Huracán GT3 Evo,Lamborghini Huracán GT3 Evo2,Lexus RC F GT3,McLaren 650S GT3,McLaren 720S GT3,McLaren 720S GT3 Evo,Mercedes-AMG GT3,Mercedes-AMG GT3 Evo,Nissan GT-R Nismo GT3 (2015),Nissan GT-R Nismo GT3 (2018),Porsche 991 GT3 R,Porsche 991 II GT3 R,Porsche 992 GT3 R,Reiter R-EX GT3,Alpine A110 GT4,Aston Martin V8 Vantage GT4,Audi R8 LMS GT4,BMW M4 GT4,Chevrolet Camaro GT4.R,Ginetta G55 GT4,KTM X-Bow GT4,Maserati GranTurismo MC GT4,McLaren 570S GT4,Mercedes-AMG GT4,Porsche 718 Cayman GT4,Audi R8 LMS GT2,KTM X-Bow GT2,Maserati MC20 GT2,Mercedes-AMG GT2,Porsche 911 GT2 RS CS Evo,Porsche 935,Porsche 991 II GT3 Cup,Porsche 992 GT3 Cup,Lamborghini Huracán ST,Lamborghini Huracán ST Evo2,Ferrari 488 Challenge Evo,BMW M2 CS Racing".split(",");
+const EN={"正常に保存されました！":"Saved successfully!","角度":"Angle","ダーク":"Dark","ライト":"Light","グロウ":"Glow","カーボン":"Carbon","お気に入り":"Favorite","目標タイム":"Target time","目標まで":"vs target","燃料":"Fuel","レース時間（分）":"Race length (min)","平均タイム":"Average lap","保存した走行の平均から選ぶ":"Pick a saved run average","手入力":"Manual","1周の燃料（L）":"Fuel per lap (L)","予備周回":"Spare laps","タンク容量（L）":"Tank capacity (L)","車に合わせて直してね":"Set this to match your car","全部の項目を入れてね":"Fill in all fields","想定周回":"Race laps","必要な燃料":"Fuel needed","うち予備":"Spare fuel","スタート給油":"Start fuel","給油なしで走り切れるよ":"No refuel needed","周目の終わりまでにピット":": pit by end of this lap","給油":"Add","ピットのロス時間と義務ピットは計算に入れてないよ":"Pit time loss and mandatory stops are not included","入力": "Log", "分析": "Analysis", "ベスト": "Best", "読み込み中…": "Loading…", "日付": "Date", "サーキット": "Track", "車": "Car", "路面": "Conditions", "セッション": "Session", "ドライ": "Dry", "ウェット": "Wet", "練習": "Practice", "予選": "Qualifying", "決勝": "Race", "1周ごとに改行": "One lap per line", "下の周をタップすると除外（もう一度で戻る）": "Tap a lap below to exclude it (tap again to restore)", "上書き保存": "Update run", "走行を保存": "Save run", "新規": "New", "保存した走行": "Saved runs", "編集": "Edit", "本当に削除": "Confirm delete", "削除": "Delete", "表示するタイムがないよ": "No lap times to show", "重ねる走行（最大4つ）": "Runs to compare (up to 4)", "この条件の走行はまだないよ": "No runs for these conditions yet", "平均": "Average", "ばらつき": "Consistency", "秒": "s", "周": "Lap", "まだ記録がないよ": "No records yet", "削除できなかったよ": "Could not delete", "タイムは 1:47.123 の形で入れてね（⚠の周を確認）": "Enter times as 1:47.123 (check laps marked ⚠)", "保存したよ": "Saved", "保存できなかったよ。もう一度試してね": "Could not save. Please try again", "この端末のブラウザ内だけに保存するよ": "Saving only in this browser on this device", "データを読み込めなかったよ。開き直してね": "Could not load data. Please reopen"};
+let lang="en";try{lang=localStorage.getItem("ps-lang")||"en"}catch{}
+const L=k=>lang==="en"&&EN[k]||k;
+const COL=["#ff6fb5","#34c98a","#ff4d3d","#e8b45c"],$=s=>document.querySelector(s);
+const maker=c=>c.replace("Emil Frey ","").startsWith("Aston")?"Aston Martin":c.replace("Emil Frey ","").split(" ")[0];
+CARS.sort((a,b)=>maker(a).localeCompare(maker(b))||a.localeCompare(b));
+let prefs={fav:[],target:{}},prefsReady=false,pstore;
+const savePrefs=async()=>{try{await pstore(prefs)}catch{say("保存できなかったよ。もう一度試してね")}};
+function carPick(){const op=c=>`<option${c===form.car?" selected":""}>${esc(c)}</option>`,group=(n,a)=>a.length?`<optgroup label="${esc(n)}">${a.map(op).join("")}</optgroup>`:"",rest=CARS.filter(c=>!prefs.fav.includes(c));
+return`<label>${L("車")}<select data-k="car">${group("★ "+L("お気に入り"),CARS.filter(c=>prefs.fav.includes(c)))}${[...new Set(rest.map(maker))].map(m=>group(m,rest.filter(c=>maker(c)===m))).join("")}</select></label><button id="fav" style="align-self:end">${prefs.fav.includes(form.car)?"★":"☆"} ${L("お気に入り")}</button>`}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const fmt=t=>{const m=Math.round(t*1000);return Math.floor(m/60000)+":"+(m%60000/1000).toFixed(3).padStart(6,"0")};
+function parse(text){return text.normalize("NFKC").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const x=/[x×]$/i.test(l),m=l.replace(/\s*[x×]$/i,"").match(/^(\d+)[:.](\d\d(\.\d{1,3})?)$/);return{t:m&&+m[2]<60?m[1]*60+ +m[2]:null,x,raw:l}})}
+const blank=()=>({id:"",date:new Date().toLocaleDateString("sv"),track:"Monza",car:prefs.fav[0]||"Ferrari 296 GT3",cond:"ドライ",ses:"練習",text:""});
+let runs=[],tab="in",form=blank(),flt={track:"Monza",cond:"ドライ"},sel=null,col=null,ready=false,askDel="";
+const valid=r=>parse(r.text).filter(l=>l.t&&!l.x).map(l=>l.t);
+const best=(track,cond)=>Math.min(...runs.filter(r=>r.track===track&&r.cond===cond).flatMap(valid));
+const name=r=>`${r.date.slice(5).replace("-","/")} ${L(r.ses)} ${r.car}`;
+const opts=(a,v)=>a.map(o=>`<option value="${esc(o)}"${o===v?" selected":""}>${esc(L(o))}</option>`).join("");
+const pick=(k,label,a,o)=>`<label>${L(label)}<select data-k="${k}">${opts(a,o[k])}</select></label>`;
+function chips(){return parse(form.text).map((l,i)=>`<button data-x="${i}" class="${l.x?"x":""}">${i+1}. ${l.t?fmt(l.t):"⚠ "+esc(l.raw)}</button>`).join("")}
+function input(){return `<section><div class="g"><label>${L("日付")}<input type="date" data-k="date" value="${esc(form.date)}"></label>${pick("track","サーキット",TR,form)}${carPick()}${pick("cond","路面",["ドライ","ウェット"],form)}${pick("ses","セッション",["練習","予選","決勝"],form)}</div>
+<textarea id="laps" placeholder="${L("1周ごとに改行")}&#10;1:47.123&#10;1:47.550">${esc(form.text)}</textarea>
+<p class="s">${L("下の周をタップすると除外（もう一度で戻る）")}</p><div class="g" id="chips">${chips()}</div>
+<p class="g"><button class="on" id="save"${ready?"":" disabled"}>${L(form.id?"上書き保存":"走行を保存")}</button><button id="new">${L("新規")}</button></p></section>
+<section><table><tr><th>${L("保存した走行")}</th><th>${L("ベスト")}</th><th></th></tr>${runs.map(r=>{const v=valid(r);return`<tr><td>${esc(name(r))}<div class="s">${esc(r.track)} / ${esc(L(r.cond))}</div></td><td>${v.length?fmt(Math.min(...v)):"–"}</td><td><button data-e="${r.id}">${L("編集")}</button> <button data-d="${r.id}">${L(askDel===r.id?"本当に削除":"削除")}</button></td></tr>`}).join("")}</table></section>`}
+function chart(list,tg){const all=list.flatMap(valid);if(!all.length)return`<p class="s">${L("表示するタイムがないよ")}</p>`;
+let lo=Math.min(...all,...(tg?[tg]:[])),hi=Math.max(...all,...(tg?[tg]:[]));const pad=(hi-lo)*.1||.5;lo-=pad;hi+=pad;
+const n=Math.max(2,...list.map(r=>parse(r.text).length)),X=i=>70+i*710/(n-1),Y=t=>20+(hi-t)*280/(hi-lo);
+let s="";for(let i=0;i<5;i++){const t=lo+(hi-lo)*i/4;s+=`<path d="M70 ${Y(t)}H780" style="stroke:var(--line)"/><text x="4" y="${Y(t)+4}">${fmt(t)}</text>`}
+for(let i=0;i<n;i+=Math.ceil(n/20))s+=`<text x="${X(i)-4}" y="325">${i+1}</text>`;
+if(tg)s+=`<path d="M70 ${Y(tg)}H780" stroke="currentColor" stroke-width="2" stroke-dasharray="8 6"/>`;
+list.forEach(r=>{const c=COL[sel.indexOf(r.id)],p=parse(r.text).map((l,i)=>l.t&&!l.x?[X(i),Y(l.t)]:null).filter(Boolean);s+=`<g class="grow" style="transform-origin:0 300px"><polyline vector-effect="non-scaling-stroke" fill="none" stroke="${c}" stroke-width="3" points="${p.join(" ")}"/>`+p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="${c}"/>`).join("")+"</g>"});
+return`<svg viewBox="0 0 800 332">${s}</svg>`}
+let d3=false,ang=35,last3;
+function chart3(list,tg){last3=[list,tg];const all=list.flatMap(valid);if(!all.length)return`<p class="s">${L("表示するタイムがないよ")}</p>`;
+let lo=Math.min(...all,...(tg?[tg]:[])),hi=Math.max(...all,...(tg?[tg]:[]));const pad=(hi-lo)*.1||.5;lo-=pad;hi+=pad;
+const m=list.length,dx=ang,dy=32,n=Math.max(2,...list.map(r=>parse(r.text).length)),W=700-m*dx,H=270-m*dy;
+const X=(i,z)=>75+i*W/(n-1)+z*dx,base=z=>305-z*dy,Y=(t,z)=>base(z)-20-(t-lo)/(hi-lo)*H;
+let s=`<polygon points="75,${base(0)} ${75+W},${base(0)} ${75+W+m*dx},${base(m)} ${75+m*dx},${base(m)}" style="fill:var(--line)"/>`;
+for(let i=0;i<5;i++){const t=lo+(hi-lo)*i/4;s+=`<path d="M75 ${Y(t,0)}L${75+m*dx} ${Y(t,m)}h${W}" fill="none" style="stroke:var(--line)"/><text x="4" y="${Y(t,0)+4}">${fmt(t)}</text>`}
+if(tg)s+=`<path d="M${75+m*dx} ${Y(tg,m)}h${W}" stroke="currentColor" stroke-width="2" stroke-dasharray="8 6"/>`;
+for(let k=m-1;k>=0;k--){const r=list[k],c=COL[sel.indexOf(r.id)],z=k+.2,b=k+.7,p=parse(r.text).map((l,i)=>l.t&&!l.x?[i,l.t]:null).filter(Boolean);if(!p.length)continue;
+const f=p.map(([i,t])=>[X(i,z),Y(t,z)]),q=p.map(([i,t])=>[X(i,b),Y(t,b)]),a=p[0][0],e=p[p.length-1][0];
+s+=`<g class="grow" style="transform-origin:0 ${base(z)}px">`;
+s+=`<polygon points="${f[f.length-1]} ${q[q.length-1]} ${X(e,b)},${base(b)} ${X(e,z)},${base(z)}" fill="${c}" opacity=".45"/>`;
+s+=`<polygon points="${f.join(" ")} ${X(e,z)},${base(z)} ${X(a,z)},${base(z)}" fill="${c}" opacity=".28"/><polygon points="${f.join(" ")} ${[...q].reverse().join(" ")}" fill="${c}" opacity=".6"/><polyline points="${f.join(" ")}" fill="none" stroke="${c}" stroke-width="3"/>`+f.map(v=>`<circle cx="${v[0]}" cy="${v[1]}" r="4" fill="${c}"/>`).join("")+"</g>"}
+for(let i=0;i<n;i+=Math.ceil(n/20))s+=`<text x="${X(i,0)-4}" y="325">${i+1}</text>`;
+return`<svg viewBox="0 0 800 332">${s}</svg>`}
+function analysis(){const c=runs.filter(r=>r.track===flt.track&&r.cond===flt.cond);
+sel=(sel||[]).map(id=>c.some(r=>r.id===id)?id:null);if(!sel.some(Boolean))sel=c.slice(0,4).map(r=>r.id);
+const list=c.filter(r=>sel.includes(r.id)),b=best(flt.track,flt.cond),tg=prefs.target[flt.track+"|"+flt.cond],dif=t=>(t>=tg?"+":"-")+Math.abs(t-tg).toFixed(3);
+return`<section><div class="g">${pick("ftrack","サーキット",TR,{ftrack:flt.track})}${pick("fcond","路面",["ドライ","ウェット"],{fcond:flt.cond})}<label>${L("目標タイム")}<input id="tg" placeholder="1:47.000" value="${tg?fmt(tg):""}"></label></div><p class="s">${L("重ねる走行（最大4つ）")}</p><div class="g">${c.map(r=>{const i=sel.indexOf(r.id);return`<button data-s="${r.id}" style="${i<0?"":"border:2px solid "+COL[i]}">${esc(name(r))}</button>`}).join("")||L("この条件の走行はまだないよ")}</div></section>
+<section><div class="g" style="align-items:center"><button data-v="2" class="${d3?"":"on"}">2D</button><button data-v="3" class="${d3?"on":""}">3D</button>${d3?`<label>${L("角度")}<input type="range" id="ang" min="10" max="60" value="${ang}" style="background:transparent;box-shadow:none;border:0;padding:0;accent-color:#8e44e0"></label>`:""}</div><div id="c3">${d3?chart3(list,tg):chart(list,tg)}</div></section><section class="g">${list.map(r=>{const v=valid(r);if(!v.length)return"";const a=v.reduce((x,y)=>x+y)/v.length,d=v.length>1?Math.sqrt(v.reduce((x,y)=>x+(y-a)**2,0)/(v.length-1)):null,m=Math.min(...v);return`<div class="card" style="border-color:${COL[sel.indexOf(r.id)]}"><div class="s">${esc(name(r))}</div><div class="big ${m===b?"p":""}" data-n="${m}">${fmt(m)}</div><div>${L("平均")} ${fmt(a)}</div>${tg?`<div>${L("目標まで")} ${dif(m)}</div>`:""}<div>${L("ばらつき")} ${d===null?"–":"±"+d.toFixed(3)+L("秒")}</div></div>`}).join("")}</section>
+<section><table><tr><th>${L("周")}</th>${list.map(r=>`<th style="color:${COL[sel.indexOf(r.id)]}">${esc(name(r))}</th>`).join("")}</tr>${Array.from({length:Math.max(0,...list.map(r=>parse(r.text).length))},(_,i)=>`<tr><td>${i+1}</td>${list.map(r=>{const l=parse(r.text)[i];return l&&l.t?`<td class="${l.x?"x":l.t===b?"p":""}">${fmt(l.t)}${tg?` <span class="s">${dif(l.t)}</span>`:""}</td>`:"<td></td>"}).join("")}</tr>`).join("")}</table></section>`}
+function bests(){return["ドライ","ウェット"].map(cond=>{const rs=runs.filter(r=>r.cond===cond&&valid(r).length),cars=CARS.filter(c=>rs.some(r=>r.car===c)),tr=TR.filter(t=>rs.some(r=>r.track===t));
+return`<section><h3>${L(cond)}</h3>${rs.length?`<table><tr><th>${L("サーキット")}</th>${cars.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${tr.map(t=>`<tr><td>${esc(t)}</td>${cars.map(c=>{const m=Math.min(...rs.filter(r=>r.track===t&&r.car===c).flatMap(valid));return`<td class="${m===best(t,cond)?"p":""}">${isFinite(m)?fmt(m):""}</td>`}).join("")}</tr>`).join("")}</table>`:`<p class="s">${L("まだ記録がないよ")}</p>`}</section>`}).join("")}
+let fu={time:"60",avg:"",per:"",spare:"1",cap:"120"};try{fu={...fu,...JSON.parse(localStorage.getItem("ps-fuel"))}}catch{}
+const num=v=>String(v).trim()===""?NaN:Number(String(v).normalize("NFKC").replace(",","."));
+const lit=v=>+v.toFixed(1)+" L";
+function result(){const t=num(fu.time)*60,a=parse(fu.avg)[0]?.t,per=num(fu.per),sp=num(fu.spare),cap=num(fu.cap);
+if(!(t>0&&a>0&&per>0&&sp>=0&&cap>=per))return`<p class="s">${L("全部の項目を入れてね")}</p>`;
+const laps=Math.ceil(t/a-1e-9),total=laps+sp,need=total*per,full=Math.floor(cap/per+1e-9);
+let rows="",done=Math.min(full,total),tank=(total>full?cap:need)-done*per;
+while(done<total){const n=Math.min(full,total-done),add=Math.max(0,Math.min(Math.ceil(n*per-tank-1e-9),cap-tank));rows+=`<tr><td>${done}${L("周目の終わりまでにピット")}</td><td class="p">${L("給油")} ${lit(add)}</td></tr>`;tank+=add-n*per;done+=n}
+return`<table><tr><td>${L("想定周回")}</td><td>${laps} + ${sp}</td></tr><tr><td>${L("必要な燃料")}</td><td><span class="big">${lit(need)}</span></td></tr><tr><td>${L("うち予備")}</td><td>${lit(sp*per)}</td></tr><tr><td>${L("スタート給油")}</td><td>${lit(total>full?cap:need)}</td></tr>${rows||`<tr><td colspan="2">${L("給油なしで走り切れるよ")}</td></tr>`}</table><p class="s">${L("ピットのロス時間と義務ピットは計算に入れてないよ")}</p>`}
+function fuel(){const field=(k,l,mode)=>`<label>${L(l)}<input data-f="${k}" inputmode="${mode}" value="${esc(fu[k])}"></label>`;
+const cand=runs.filter(r=>valid(r).length).map(r=>{const v=valid(r),m=fmt(v.reduce((x,y)=>x+y)/v.length);return`<option value="${m}"${m===fu.avg?" selected":""}>${m} — ${esc(r.track)} ${esc(name(r))}</option>`}).join("");
+return`<section><div class="g">${field("time","レース時間（分）","decimal")}<label style="max-width:100%">${L("保存した走行の平均から選ぶ")}<select data-f="avg" style="max-width:100%"><option value="">${L("手入力")}</option>${cand}</select></label>${field("avg","平均タイム","text")}${field("per","1周の燃料（L）","decimal")}${field("spare","予備周回","numeric")}${field("cap","タンク容量（L）","decimal")}</div><p class="s">${L("タンク容量（L）")}: ${L("車に合わせて直してね")}</p></section><section id="res">${result()}</section>`}
+let mode="dark";try{mode=localStorage.getItem("ps-theme")||"dark"}catch{}
+function fx(){document.querySelectorAll(".big[data-n]").forEach(el=>{const end=+el.dataset.n,glow=el.classList.contains("p"),t0=performance.now();el.classList.remove("shine");const step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/1200));el.textContent=fmt(end*(1-(1-k)**3));if(k<1)requestAnimationFrame(step);else if(glow)el.classList.add("shine")};requestAnimationFrame(step)});document.querySelectorAll("td.p").forEach(e=>e.classList.add("shine"))}
+function flag(){document.querySelector(".toast")?.remove();const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.innerHTML=`<i>✓</i>${L("正常に保存されました！")}`;document.body.append(e);setTimeout(()=>e.remove(),2500)}
+const splash=document.querySelector("#splash");if(splash){splash.onclick=()=>splash.remove();setTimeout(()=>splash.remove(),2600)}
+function render(){document.documentElement.setAttribute("data-mode",mode);$("#theme").innerHTML=[["dark","ダーク"],["light","ライト"],["glow","グロウ"],["carbon","カーボン"]].map(([v,n])=>`<option value="${v}"${v===mode?" selected":""}>${L(n)}</option>`).join("");document.documentElement.lang=lang;$("#lang").textContent=lang==="ja"?"🇬🇧English":"🇯🇵日本語";$("#msg").textContent=L(msg);document.querySelectorAll("nav button").forEach(b=>b.textContent=L({in:"入力",an:"分析",be:"ベスト",fu:"燃料"}[b.dataset.t]));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));$("nav").style.setProperty("--i",["in","an","be","fu"].indexOf(tab));$("#view").innerHTML=tab==="in"?input():tab==="an"?analysis():tab==="fu"?fuel():bests()}
+let msg="読み込み中…";const say=t=>{msg=t;$("#msg").textContent=L(t)};
+const sorted=a=>a.map(r=>({...r,car:String(r.car).replace(/^★ /,"")})).sort((x,y)=>y.date.localeCompare(x.date)||y.id.localeCompare(x.id));
+document.addEventListener("input",e=>{if(e.target.id==="ang"){ang=+e.target.value;$("#c3").innerHTML=chart3(...last3);return}if(e.target.id==="theme"){mode=e.target.value;try{localStorage.setItem("ps-theme",mode)}catch{}render();return}const k=e.target.dataset.k,f=e.target.dataset.f;if(f){fu[f]=e.target.value;try{localStorage.setItem("ps-fuel",JSON.stringify(fu))}catch{}if(e.target.tagName==="SELECT"){render();if(!fu.avg)$('input[data-f="avg"]').focus()}else $("#res").innerHTML=result();return}if(e.target.id==="laps"){form.text=e.target.value;$("#chips").innerHTML=chips()}else if(k==="ftrack"||k==="fcond"){flt[k.slice(1)]=e.target.value;sel=null;render()}else if(k){form[k]=e.target.value;if(k==="car")render()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(b.id==="lang"){lang=lang==="ja"?"en":"ja";try{localStorage.setItem("ps-lang",lang)}catch{}render()}
+else if(d.t){tab=d.t;render();$("#c3")?.classList.add("rise");if(tab==="an")fx()}
+else if(d.v){d3=d.v==="3";render();$("#c3").classList.add("rise")}
+else if(d.x){const l=parse(form.text);l[d.x].x=!l[d.x].x;form.text=l.map(q=>q.raw.replace(/\s*[x×]$/i,"")+(q.x?" x":"")).join("\n");render()}
+else if(d.e){form={...runs.find(r=>r.id===d.e)};render();scrollTo(0,0)}
+else if(d.d){if(askDel!==d.d){askDel=d.d;return render()}try{await col.remove(d.d);if(form.id===d.d)form=blank()}catch{say("削除できなかったよ")}askDel="";render()}
+else if(d.s){const i=sel.indexOf(d.s);if(i>=0)sel[i]=null;else{const f=[0,1,2,3].find(n=>!sel[n]);if(f!==undefined)sel[f]=d.s}render()}
+else if(b.id==="fav"){if(!prefsReady)return;const i=prefs.fav.indexOf(form.car);if(i<0)prefs.fav.push(form.car);else prefs.fav.splice(i,1);render();savePrefs()}
+else if(b.id==="new"){form=blank();render()}
+else if(b.id==="save"){const l=parse(form.text);if(!l.length||l.some(q=>!q.t))return say("タイムは 1:47.123 の形で入れてね（⚠の周を確認）");
+const r={...form,id:form.id||String(Date.now())};try{await col.put(r);form=blank();flt={track:r.track,cond:r.cond};say("保存したよ");render();flag()}catch{say("保存できなかったよ。もう一度試してね")}}});
+document.addEventListener("change",e=>{if(e.target.id!=="tg"||!prefsReady)return;const v=e.target.value.trim(),t=parse(v)[0]?.t,k=flt.track+"|"+flt.cond;if(!v)delete prefs.target[k];else if(t)prefs.target[k]=t;else return say("タイムは 1:47.123 の形で入れてね（⚠の周を確認）");render();savePrefs()});
+function local(){try{prefs={...prefs,...JSON.parse(localStorage.getItem("ps-prefs"))}}catch{}pstore=async p=>localStorage.setItem("ps-prefs",JSON.stringify(p));prefsReady=true;let a=[];try{a=JSON.parse(localStorage.getItem("acc-runs"))||[]}catch{}
+const keep=()=>{localStorage.setItem("acc-runs",JSON.stringify(a));runs=sorted([...a])};
+col={put:async r=>{a=a.filter(x=>x.id!==r.id).concat(r);keep()},remove:async id=>{a=a.filter(x=>x.id!==id);keep()}};
+runs=sorted([...a]);ready=true;say("この端末のブラウザ内だけに保存するよ");render()}
+(async()=>{render();try{const db=await window.claude?.use("db"),user=await window.claude?.use("user");if(!db||!user)return local();
+const uid=await user.id(),c=db.collection("data/users/"+uid),pd=db.doc("data/users/"+uid+"/settings/prefs/main");
+pstore=p=>pd.set(p);
+pd.onSnapshot(s=>{if(!s.exists&&s.metadata.fromCache)return;const d=s.exists?s.data():{};prefs={fav:[...(d.fav||[])],target:{...(d.target||{})}};prefsReady=true;if(!form.id&&!form.text&&prefs.fav[0])form.car=prefs.fav[0];if(!["TEXTAREA","SELECT","INPUT"].includes(document.activeElement?.tagName))render()},()=>say("データを読み込めなかったよ。開き直してね"));
+col={put:r=>c.doc(r.id).set(r),remove:id=>c.doc(id).delete()};
+c.onSnapshot(s=>{runs=sorted(s.docs.map(x=>({...x.data()})));ready=true;say("");if(document.activeElement?.tagName!=="TEXTAREA"&&document.activeElement?.tagName!=="SELECT")render()},()=>say("データを読み込めなかったよ。開き直してね"))}catch{local()}})();
+</script></body></html>
